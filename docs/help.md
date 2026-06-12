@@ -1,15 +1,10 @@
-rnaseq-denovo-expression-flow 0.1.0-r1
+rnaseq-denovo-expression-flow 0.2.0-r1
 
 Purpose:
   Quantify RNA-seq FASTQ samples against an assembled de novo transcriptome,
   then write Salmon quant.sf files, transcript-level count/TPM matrices,
   optional pseudo-gene/gene matrices, MultiQC reports, logs, commands,
   versions, methods, and a manifest.
-
-Flow family role:
-  This is a TAFFISH RNA-seq subflow. It follows rnaseq-denovo-assembly-flow
-  and replaces the Salmon quantification role of rnaseq-expression-flow when
-  no reference genome or annotation is available.
 
 Usage:
   taf-rnaseq-denovo-expression-flow \
@@ -68,6 +63,51 @@ Common options:
       Replace the standard rnaseq-denovo-expression-flow output files inside
       an existing output directory.
 
+Key outputs:
+  <outdir>/03_results/salmon/<sample>/quant.sf
+      Per-sample Salmon quantification against assembled transcripts.
+
+  <outdir>/03_results/matrices/transcript_counts.tsv
+      Transcript-level count matrix.
+
+  <outdir>/03_results/matrices/transcript_tpm.tsv
+      Transcript-level TPM matrix.
+
+  <outdir>/03_results/matrices/gene_counts.tsv
+      Optional tx2gene or cluster-summed matrix.
+
+  <outdir>/04_reports/matrix_semantics.tsv
+      Records whether matrices are transcript-level, gene-level, or cluster-level.
+
+  <outdir>/04_reports/
+      quant_files.tsv, expression_summary.tsv, transcript_stats.tsv,
+      multiqc_report.html, commands.sh, versions.tsv, methods.txt, and provenance.
+
+Upstream/downstream:
+  Upstream:
+    rnaseq-denovo-assembly-flow provides assembled_transcripts.filtered.fa.
+
+  Downstream:
+    rnaseq-de-flow can use transcript_counts.tsv with --gene-column transcript_id.
+    If --tx2gene or --cluster-map was supplied, DE can also use gene_counts.tsv.
+    rnaseq-report-flow can collect the de novo expression output directory.
+
+Advanced step passthrough:
+  Optional expert slots for native tool parameters. They default to empty
+  and are not needed for normal use.
+
+  @seqkit-transcript-stats-step: ... @: seqkit transcript statistics.
+  @fastqc-pe-step: ... @: FastQC for paired-end FASTQ.
+  @fastqc-se-step: ... @: FastQC for single-end FASTQ.
+  @fastp-pe-step: ... @: fastp paired-end trimming.
+  @fastp-se-step: ... @: fastp single-end trimming.
+  @salmon-denovo-index-step: ... @: salmon index on assembled transcripts.
+  @salmon-denovo-quant-pe-step: ... @: salmon quant for paired-end samples.
+  @salmon-denovo-quant-se-step: ... @: salmon quant for single-end samples.
+  @salmon-denovo-quantmerge-counts-step: ... @: salmon quantmerge NumReads.
+  @salmon-denovo-quantmerge-tpm-step: ... @: salmon quantmerge TPM.
+  @multiqc-step: ... @: MultiQC report generation.
+
 Sample table examples:
   Single-end:
     sample_id<TAB>read1<TAB>condition
@@ -79,47 +119,6 @@ Sample table examples:
     WT_01<TAB>reads/WT_R1.fq.gz<TAB>reads/WT_R2.fq.gz<TAB>WT
     KO_01<TAB>reads/KO_R1.fq.gz<TAB>reads/KO_R2.fq.gz<TAB>KO
 
-Output tree:
-  <outdir>/00_inputs/samples.tsv
-  <outdir>/00_inputs/samples.normalized.tsv
-  <outdir>/00_inputs/input_files.tsv
-  <outdir>/00_inputs/transcripts.fa
-  <outdir>/00_inputs/tx2gene.tsv or cluster_map.tsv
-  <outdir>/01_logs/flow.log
-  <outdir>/01_logs/steps/
-  <outdir>/02_intermediate/salmon_index/
-  <outdir>/02_intermediate/trimmed/
-  <outdir>/03_results/salmon/<sample>/quant.sf
-  <outdir>/03_results/matrices/transcript_counts.tsv
-  <outdir>/03_results/matrices/transcript_tpm.tsv
-  <outdir>/03_results/matrices/gene_counts.tsv
-  <outdir>/03_results/matrices/gene_tpm.tsv
-  <outdir>/04_reports/quant_files.tsv
-  <outdir>/04_reports/expression_summary.tsv
-  <outdir>/04_reports/matrix_semantics.tsv
-  <outdir>/04_reports/transcript_stats.tsv
-  <outdir>/04_reports/multiqc_report.html
-  <outdir>/04_reports/commands.sh
-  <outdir>/04_reports/versions.tsv
-  <outdir>/04_reports/methods.txt
-  <outdir>/04_reports/flow_summary.tsv
-  <outdir>/run.manifest.json
-
-Downstream:
-  rnaseq-de-flow can use transcript-level counts:
-    --counts denovo-expression-out/03_results/matrices/transcript_counts.tsv
-    --gene-column transcript_id
-
-  If --tx2gene or --cluster-map was provided, rnaseq-de-flow can also use:
-    --counts denovo-expression-out/03_results/matrices/gene_counts.tsv
-
-Dependencies:
-  taf-fastqc 0.12.1-r1
-  taf-fastp 1.3.3-r3
-  taf-salmon 1.11.4-r1
-  taf-seqkit 2.13.0-r2
-  taf-multiqc 1.35-r2
-
 Boundaries:
   r1 does not assemble transcripts, predict ORFs, assign functional
   annotations, run differential expression, or perform enrichment. The primary
@@ -127,7 +126,7 @@ Boundaries:
   explicit tx2gene or cluster map is provided, and may represent pseudo-gene
   clusters rather than known reference genes.
 
-Detailed manuals:
+Detailed documentation:
   https://github.com/taffish/rnaseq-denovo-expression-flow
 
 Wrapper options:

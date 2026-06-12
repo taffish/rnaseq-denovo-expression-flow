@@ -81,7 +81,7 @@ echo "[FORMAL] build rnaseq-denovo-assembly-flow"
     taf build
 )
 
-assembly_flow_cmd="$assembly_flow_dir/target/taf-rnaseq-denovo-assembly-flow-v0.1.0-r1"
+assembly_flow_cmd="$assembly_flow_dir/target/taf-rnaseq-denovo-assembly-flow-v0.2.0-r1"
 if [ ! -x "$assembly_flow_cmd" ]; then
     echo "formal: built assembly flow command is missing or not executable: $assembly_flow_cmd" >&2
     exit 1
@@ -95,7 +95,7 @@ taf check
 echo "[FORMAL] taf build"
 taf build
 
-flow_cmd="$project_dir/target/taf-rnaseq-denovo-expression-flow-v0.1.0-r1"
+flow_cmd="$project_dir/target/taf-rnaseq-denovo-expression-flow-v0.2.0-r1"
 if [ ! -x "$flow_cmd" ]; then
     echo "formal: built denovo expression flow command is missing or not executable: $flow_cmd" >&2
     exit 1

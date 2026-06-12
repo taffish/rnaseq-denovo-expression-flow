@@ -61,7 +61,7 @@ taf check
 echo "[SMOKE] taf build"
 taf build
 
-flow_cmd="$project_dir/target/taf-rnaseq-denovo-expression-flow-v0.1.0-r1"
+flow_cmd="$project_dir/target/taf-rnaseq-denovo-expression-flow-v0.2.0-r1"
 if [ ! -x "$flow_cmd" ]; then
     echo "smoke: built flow command is missing or not executable: $flow_cmd" >&2
     exit 1
@@ -86,7 +86,8 @@ echo "[SMOKE] rnaseq-denovo-expression-flow tiny fixture with --trim and --tx2ge
         --library-type A \
         --kmer 15 \
         --trim \
-        --min-assigned-frags 1
+        --min-assigned-frags 1 \
+        @multiqc-step: --quiet @:
 )
 
 out="$run_dir/denovo-expression-out"
@@ -145,6 +146,7 @@ grep -F 'taf-fastp-v1.3.3-r3' "$out/04_reports/commands.sh" >/dev/null
 grep -F 'taf-salmon-v1.11.4-r1' "$out/04_reports/commands.sh" >/dev/null
 grep -F 'taf-seqkit-v2.13.0-r2' "$out/04_reports/commands.sh" >/dev/null
 grep -F 'taf-multiqc-v1.35-r2' "$out/04_reports/commands.sh" >/dev/null
+grep -F -- '--quiet --quiet' "$out/04_reports/commands.sh" >/dev/null
 grep -F 'taf-salmon	1.11.4-r1' "$out/04_reports/versions.tsv" >/dev/null
 grep -F 'sample_count	2' "$out/04_reports/flow_summary.tsv" >/dev/null
 grep -F 'mapping_mode	tx2gene' "$out/04_reports/flow_summary.tsv" >/dev/null
